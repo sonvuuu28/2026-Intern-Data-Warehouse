@@ -1,0 +1,11 @@
+FROM debezium/connect:2.7.3.Final
+
+USER root
+# 1. Cài đặt unzip để giải nén plugin
+RUN microdnf install -y unzip && microdnf clean all
+
+USER kafka
+# 2. Tải và cài đặt Aiven S3 Sink Connector (Bản 2.16.0)
+RUN curl -L -o /tmp/aiven-s3.zip https://github.com/aiven/aiven-kafka-connect-s3/releases/download/v2.10.0/aiven-kafka-connect-s3-2.10.0.zip && \
+    unzip /tmp/aiven-s3.zip -d /kafka/connect/ && \
+    rm /tmp/aiven-s3.zip

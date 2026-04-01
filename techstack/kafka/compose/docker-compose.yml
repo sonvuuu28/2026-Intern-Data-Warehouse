@@ -1,0 +1,219 @@
+x-controller-common: &controller-common
+  CLUSTER_ID: '${CLUSTER_ID}'
+  KAFKA_PROCESS_ROLES: 'controller'
+  KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'CONTROLLER:PLAINTEXT'
+  # KAFKA_CONTROLLER_QUORUM_VOTERS: '1001@controller1:29091,1002@controller2:29092,1003@controller3:29093'
+  KAFKA_CONTROLLER_QUORUM_VOTERS: '1001@controller1:29091'
+  KAFKA_LOG4J_ROOT_LOGLEVEL: 'WARN'
+  KAFKA_LOG_DIRS: '/var/lib/kafka/metadata'
+  KAFKA_JMX_PORT: 9101
+
+x-broker-common: &broker-common
+  CLUSTER_ID: '${CLUSTER_ID}'
+  KAFKA_PROCESS_ROLES: 'broker'
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: 'PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT,BROKER:PLAINTEXT'
+  KAFKA_INTER_BROKER_LISTENER_NAME: 'BROKER'
+  KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+  # KAFKA_CONTROLLER_QUORUM_VOTERS: '1001@controller1:29091,1002@controller2:29092,1003@controller3:29093'
+  KAFKA_CONTROLLER_QUORUM_VOTERS: '1001@controller1:29091'
+
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: ${KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR}
+  KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: ${KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS}
+
+  KAFKA_LOG_RETENTION_HOURS: ${KAFKA_LOG_RETENTION_HOURS}
+
+  KAFKA_TRANSACTION_STATE_LOG_NUM_PARTITIONS: ${KAFKA_TRANSACTION_STATE_LOG_NUM_PARTITIONS}
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: ${KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR}
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: ${KAFKA_TRANSACTION_STATE_LOG_MIN_ISR}
+
+  KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: ${KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS}
+
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+
+  KAFKA_LOG4J_ROOT_LOGLEVEL: 'WARN'
+  KAFKA_TOOLS_LOG4J_LOGLEVEL: 'WARN'
+  KAFKA_LOG_DIRS: '/var/lib/kafka/data'
+  KAFKA_JMX_PORT: 9101
+
+services:
+  # CONTROLLER-Kraft
+  controller1:
+    image: 'confluentinc/cp-kafka:8.0.0'
+    container_name: controller1
+    environment:
+      <<: *controller-common
+      KAFKA_NODE_ID: '1001'
+      KAFKA_LISTENERS: 'CONTROLLER://0.0.0.0:29091'
+    ports:
+      - '29091:29091'
+    volumes:
+      # - ../../data/controller1:/var/lib/kafka
+      - controller1:/var/lib/kafka
+    networks:
+      - data-platform-network
+
+  # controller2:
+  #   image: 'confluentinc/cp-kafka:8.0.0'
+  #   container_name: controller2
+  #   environment:
+  #     <<: *controller-common
+  #     KAFKA_NODE_ID: '1002'
+  #     KAFKA_LISTENERS: 'CONTROLLER://0.0.0.0:29092'
+  #   ports:
+  #     - '29092:29092'
+  #   volumes:
+  #     # - ../../data/controller2:/var/lib/kafka
+  #     - controller2:/var/lib/kafka
+  #   networks:
+  #     - data-platform-network
+    
+  # controller3:
+  #   image: 'confluentinc/cp-kafka:8.0.0'
+  #   container_name: controller3
+  #   environment:
+  #     <<: *controller-common
+  #     KAFKA_NODE_ID: '1003'
+  #     KAFKA_LISTENERS: 'CONTROLLER://0.0.0.0:29093'
+  #   ports:
+  #     - '29093:29093'
+  #   volumes:
+  #     # - ../../data/controller3:/var/lib/kafka
+  #     - controller3:/var/lib/kafka
+  #   networks:
+  #     - data-platform-network
+  
+  # Broker
+  broker1:
+    image: confluentinc/cp-kafka:8.0.0
+    hostname: broker
+    container_name: broker1
+    ports:
+      - '9091:9091'
+      - '28081:28081'
+    environment:
+      <<: *broker-common
+      KAFKA_NODE_ID: '2001'
+      KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:9094,BROKER://0.0.0.0:28081,EXTERNAL://0.0.0.0:9091'
+      KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://broker1:9094,BROKER://broker1:28081,EXTERNAL://${BROKER_SERVER}:9091'
+    volumes:
+      # - ../../data/broker1:/var/lib/kafka/data
+      - broker1:/var/lib/kafka/data
+    depends_on:
+      - controller1
+      # - controller2
+      # - controller3
+    networks:
+      - data-platform-network
+
+  # broker2:
+  #   image: confluentinc/cp-kafka:8.0.0
+  #   hostname: broker2
+  #   container_name: broker2
+  #   ports:
+  #     - '9092:9092'
+  #     - '28082:28082'
+  #   environment:
+  #     <<: *broker-common
+  #     KAFKA_NODE_ID: '2002'
+  #     KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:9095,BROKER://0.0.0.0:28082,EXTERNAL://0.0.0.0:9092'
+  #     KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://broker2:9095,BROKER://broker2:28082,EXTERNAL://${BROKER_SERVER}:9092'
+  #   volumes:
+  #     # - ../../data/broker2:/var/lib/kafka/data
+  #     - broker2:/var/lib/kafka/data
+  #   depends_on:
+  #     - broker1
+  #   networks:
+  #     - data-platform-network
+
+  # broker3:
+  #   image: confluentinc/cp-kafka:8.0.0
+  #   hostname: broker3
+  #   container_name: broker3
+  #   ports:
+  #     - '9093:9093'
+  #     - '28083:28083'
+  #   environment:
+  #     <<: *broker-common
+  #     KAFKA_NODE_ID: '2003'
+  #     KAFKA_LISTENERS: 'PLAINTEXT://0.0.0.0:9096,BROKER://0.0.0.0:28083,EXTERNAL://0.0.0.0:9093'
+  #     KAFKA_ADVERTISED_LISTENERS: 'PLAINTEXT://broker3:9096,BROKER://broker3:28083,EXTERNAL://${BROKER_SERVER}:9093'
+  #   volumes:
+  #     # - ../../data/broker3:/var/lib/kafka/data
+  #     - broker3:/var/lib/kafka/data
+  #   depends_on:
+  #     - broker2
+  #   networks:
+  #     - data-platform-network
+  
+  # Add-ons
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      # KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker1:9094,broker2:9095,broker3:9096
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker1:9094
+      SERVER_SERVLET_CONTEXT_PATH:
+      AUTH_TYPE: "LOGIN_FORM"
+      SPRING_SECURITY_USER_NAME: ${KAFKA_UI_USER_NAME}
+      SPRING_SECURITY_USER_PASSWORD: ${KAFKA_UI_USER_PASSWORD}
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_NAME: debezium
+      KAFKA_CLUSTERS_0_KAFKACONNECT_0_ADDRESS: http://debezium:8083
+    networks:
+      - data-platform-network
+
+  # Debezium
+  debezium:
+    build: .
+    container_name: debezium
+    depends_on:
+      - broker1
+    ports:
+      - "8083:8083"
+    environment:
+      BOOTSTRAP_SERVERS: 'broker1:9094' 
+      GROUP_ID: compose-connect-group
+      CONFIG_STORAGE_TOPIC: _connect-configs
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_TOPIC: _connect-offsets
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_TOPIC: _connect-status
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/connectors"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - data-platform-network
+
+  # Auto-init connectors
+  debezium-init:
+    image: curlimages/curl:latest
+    volumes:
+      - ../connectors:/connectors             
+      - ../config/setup-connectors.sh:/setup.sh 
+    depends_on:
+      debezium:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/setup.sh"]
+    networks:
+      - data-platform-network
+
+networks:
+  data-platform-network:
+    external: true
+
+volumes:
+  controller1:
+  # controller2:
+  # controller3:
+  broker1:
+  # broker2:
+  # broker3:  

@@ -1,0 +1,106 @@
+# services:
+#   clickhouse-01:
+#     image: "clickhouse/clickhouse-server:latest"
+#     user: "101:101"
+#     container_name: clickhouse-01
+#     hostname: clickhouse-01
+#     networks:
+#       - data-platform-network
+#     volumes:
+#       - ${PWD}/clickhouse-01/config.d/config.xml:/etc/clickhouse-server/config.d/config.xml
+#       - ${PWD}/clickhouse-01/users.d/users.xml:/etc/clickhouse-server/users.d/users.xml
+#     ports:
+#       - "8123:8123"
+#       - "9000:9000"
+#     depends_on:
+#       - clickhouse-keeper-01
+#       - clickhouse-keeper-02
+#       - clickhouse-keeper-03
+
+#   clickhouse-02:
+#     image: "clickhouse/clickhouse-server:latest"
+#     user: "101:101"
+#     container_name: clickhouse-02
+#     hostname: clickhouse-02
+#     networks:
+#       - data-platform-network
+#     volumes:
+#       - ${PWD}/clickhouse-02/config.d/config.xml:/etc/clickhouse-server/config.d/config.xml
+#       - ${PWD}/clickhouse-02/users.d/users.xml:/etc/clickhouse-server/users.d/users.xml
+#     ports:
+#       - "8124:8123"
+#       - "9001:9000"
+#     depends_on:
+#       - clickhouse-keeper-01
+#       - clickhouse-keeper-02
+#       - clickhouse-keeper-03
+
+#   clickhouse-keeper-01:
+#     image: "clickhouse/clickhouse-keeper:latest-alpine"
+#     user: "101:101"
+#     container_name: clickhouse-keeper-01
+#     networks:
+#       - data-platform-network
+#     volumes:
+#      - ${PWD}/clickhouse-keeper-01/keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml
+#     ports:
+#         - "9181:9181"
+
+#   clickhouse-keeper-02:
+#     image: "clickhouse/clickhouse-keeper:latest-alpine"
+#     user: "101:101"
+#     container_name: clickhouse-keeper-02
+#     networks:
+#       - data-platform-network
+#     volumes:
+#      - ${PWD}/clickhouse-keeper-02/keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml
+#     ports:
+#         - "9182:9181"
+
+#   clickhouse-keeper-03:
+#     image: "clickhouse/clickhouse-keeper:latest-alpine"
+#     user: "101:101"
+#     container_name: clickhouse-keeper-03
+#     networks:
+#       - data-platform-network
+#     volumes:
+#      - ${PWD}/clickhouse-keeper-03/keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml
+#     ports:
+#         - "9183:9181"
+
+# networks:
+#   data-platform-network:
+#     external: true
+
+
+services:
+  clickhouse-01:
+    image: "clickhouse/clickhouse-server:latest"
+    user: "101:101"
+    container_name: clickhouse-01
+    hostname: clickhouse-01
+    networks:
+      - data-platform-network
+    volumes:
+      - ./clickhouse-01/config.d/config.xml:/etc/clickhouse-server/config.d/config.xml
+      - ./clickhouse-01/users.d/users.xml:/etc/clickhouse-server/users.d/users.xml
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    depends_on:
+      - clickhouse-keeper-01
+
+  clickhouse-keeper-01:
+    image: "clickhouse/clickhouse-keeper:latest-alpine"
+    user: "101:101"
+    container_name: clickhouse-keeper-01
+    networks:
+      - data-platform-network
+    volumes:
+     - ./clickhouse-keeper-01/keeper_config.xml:/etc/clickhouse-keeper/keeper_config.xml
+    ports:
+        - "9181:9181"
+
+networks:
+  data-platform-network:
+    external: true

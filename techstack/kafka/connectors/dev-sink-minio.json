@@ -1,0 +1,23 @@
+{
+  "name": "minio-connector",
+  "config": {
+    "connector.class": "io.aiven.kafka.connect.s3.AivenKafkaConnectS3SinkConnector",
+    "tasks.max": "1",
+    "topics.regex": "dev-mysql.testdb.*",
+    "aws.access.key.id": "admin",
+    "aws.secret.access.key": "admin123",
+    "aws.s3.bucket.name": "datalake",
+    "aws.s3.endpoint": "http://minio:9000",
+    "aws.s3.region": "us-east-1",
+    
+    "format.output.type": "parquet",
+    "file.name.template": "{{topic}}/year={{timestamp:unit=yyyy}}/month={{timestamp:unit=MM}}/day={{timestamp:unit=dd}}/{{partition}}-{{start_offset}}.parquet",
+    "file.name.timestamp.timezone": "UTC",
+    "file.name.timestamp.source": "wallclock",
+    
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "true",
+    "value.converter.schemas.enable": "true"
+  }
+}

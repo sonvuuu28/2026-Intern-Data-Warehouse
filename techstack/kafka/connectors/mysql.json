@@ -1,0 +1,26 @@
+{
+  "name": "mysql-connector",
+  "config": {
+    "connector.class": "io.debezium.connector.mysql.MySqlConnector",
+    "tasks.max": "1",
+    "database.hostname": "mysql",
+    "database.port": "3306",
+    "database.user": "root",
+    "database.password": "123",
+    "database.server.id": "184054",
+    "topic.prefix": "dev-mysql",
+    "database.include.list": "testdb",
+    "table.include.list": "testdb.customers,testdb.orders",
+    "schema.history.internal.kafka.bootstrap.servers": "broker1:9094",
+    "schema.history.internal.kafka.topic": "schema-changes.dev-mysql",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "true",
+    "value.converter.schemas.enable": "true",
+
+    "topic.creation.enable": "true",
+    "topic.creation.default.replication.factor": 1,
+    "topic.creation.default.partitions": 1,
+    "topic.creation.default.cleanup.policy": "compact"
+  }
+}

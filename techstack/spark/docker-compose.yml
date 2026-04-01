@@ -1,0 +1,39 @@
+services:
+  spark-master:
+    build: .
+    container_name: spark-master
+    ports:
+      - "8080:8080"
+      - "7077:7077"
+      - "4041:4040"
+    volumes:
+      - ./config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
+      - spark-logs:/opt/spark/spark-events
+      - ../../pipelines/transformation:/opt/spark/transformation
+      - ./config/log4j2.properties:/opt/spark/conf/log4j2.properties
+    environment:
+      - SPARK_MODE=master
+    networks:
+      - data-platform-network
+
+  spark-worker:
+    build: .
+    container_name: spark-worker
+    ports:
+      - "8082:8081"
+    volumes:
+      - ./config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
+      - spark-logs:/opt/spark/spark-events
+      - ./config/log4j2.properties:/opt/spark/conf/log4j2.properties
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER=spark://spark-master:7077
+    networks:
+      - data-platform-network
+
+networks:
+  data-platform-network:
+    external: true
+
+volumes:
+  spark-logs:
