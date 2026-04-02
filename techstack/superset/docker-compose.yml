@@ -1,0 +1,71 @@
+services:
+  redis:
+    image: redis:7
+    container_name: superset_redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - data-platform-network
+
+  db:
+    image: postgres:15
+    container_name: superset_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./db_data:/var/lib/postgresql/data
+    networks:
+      - data-platform-network
+
+  superset:
+    build: .
+    container_name: superset_app
+    restart: unless-stopped
+    ports:
+      - "8088:8088"
+    depends_on:
+      - db
+      - redis
+      - superset-init
+    env_file:
+      - .env
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py
+      - ./dashboards:/app/dashboards
+    networks:
+      - data-platform-network
+    command: >
+      /bin/sh -c "gunicorn -w 4 -k gthread --threads 10 --timeout 120 -b  0.0.0.0:8088 --limit-request-line 0 --limit-request-field_size 0 'superset.app:create_app()'"
+
+  superset-init:
+    build: .
+    container_name: superset_init
+    depends_on:
+      - db
+      - redis
+    env_file:
+      - .env
+    volumes:
+      - ./superset_config.py:/app/pythonpath/superset_config.py
+    networks:
+      - data-platform-network
+    # Chạy lần đầu tiên để setup database và tạo user admin
+    command: >
+      /bin/sh -c "
+      echo 'Upgrading DB...' &&
+      superset db upgrade &&
+      echo 'Creating admin user...' &&
+      superset fab create-admin --username admin --firstname Superset --lastname Admin --email admin@superset.com --password admin &&
+      echo 'Initializing Superset...' &&
+      superset init &&
+      echo 'Done! Bạn có thể tắt container này đi.'
+      "
+
+volumes:
+  redis_data:
+
+networks:
+  data-platform-network:
+    external: true

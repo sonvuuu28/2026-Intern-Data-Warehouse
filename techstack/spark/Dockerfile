@@ -29,8 +29,8 @@ RUN curl https://archive.apache.org/dist/spark/spark-3.5.6/spark-3.5.6-bin-hadoo
 
 
 # Cài Python dependencies
-COPY requirements.txt .
-RUN pip3 install -r requirements.txt
+COPY environments/dev.txt .
+RUN pip3 install -r dev.txt
 
 
 # Cài S3A connector
@@ -46,7 +46,7 @@ ENV SPARK_MASTER_PORT 7077
 ENV PYSPARK_PYTHON python3
 
 # Entrypoint
-COPY entrypoint.sh .
+COPY techstack/spark/entrypoint.sh .
 RUN chmod +x entrypoint.sh
 
 ENTRYPOINT ["./entrypoint.sh"]

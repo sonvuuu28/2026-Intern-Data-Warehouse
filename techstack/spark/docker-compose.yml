@@ -1,6 +1,8 @@
 services:
   spark-master:
-    build: .
+    build:
+      context: ../../
+      dockerfile: techstack/spark/Dockerfile
     container_name: spark-master
     ports:
       - "8080:8080"
@@ -17,7 +19,9 @@ services:
       - data-platform-network
 
   spark-worker:
-    build: .
+    build:
+      context: ../../
+      dockerfile: techstack/spark/Dockerfile
     container_name: spark-worker
     ports:
       - "8082:8081"

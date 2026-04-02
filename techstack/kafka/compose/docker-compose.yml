@@ -197,8 +197,8 @@ services:
   debezium-init:
     image: curlimages/curl:latest
     volumes:
-      - ../connectors:/connectors             
-      - ../config/setup-connectors.sh:/setup.sh 
+      - ../../../pipelines/ingestion/CDC/connectors:/connectors             
+      - ../../../pipelines/ingestion/CDC/scripts/setup-connectors.sh:/setup.sh 
     depends_on:
       debezium:
         condition: service_healthy

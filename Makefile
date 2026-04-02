@@ -7,10 +7,17 @@ down: down-mysql down-kafka down-minio
 build-spark:
 	docker-compose -f techstack/spark/docker-compose.yml build
 
-up-all:
+build-superset:
+	docker-compose -f techstack/superset/docker-compose.yml build
+
+up:
 	make up-mysql
-	make up-kafka
 	make up-minio
+	make up-kafka
+	make up-spark
+	make up-ch
+	make up-pg
+	make up-superset
 
 up-mysql:
 	docker-compose -f techstack/mysql/docker-compose.yml up -d
@@ -27,10 +34,29 @@ up-spark:
 up-ch:
 	docker-compose -f techstack/click-house/compose/docker-compose.yml up -d
 
+up-pg:
+	docker-compose -f techstack/postgres/docker-compose.yml up -d
+
+up-superset:
+	docker-compose -f techstack/superset/docker-compose.yml up -d
+
+down:
+	docker-compose -f techstack/mysql/docker-compose.yml down
+	docker-compose -f techstack/kafka/compose/docker-compose.yml down
+	docker-compose -f techstack/minIO/docker-compose.yml down	
+	docker-compose -f techstack/spark/docker-compose.yml down	
+	docker-compose -f techstack/click-house/compose/docker-compose.yml down
+	docker-compose -f techstack/postgres/docker-compose.yml down
+	docker-compose -f techstack/superset/docker-compose.yml down
+
 down-v:
 	docker-compose -f techstack/mysql/docker-compose.yml down -v
 	docker-compose -f techstack/kafka/compose/docker-compose.yml down -v
 	docker-compose -f techstack/minIO/docker-compose.yml down -v	
+	docker-compose -f techstack/spark/docker-compose.yml down -v	
+	docker-compose -f techstack/click-house/compose/docker-compose.yml down -v
+	docker-compose -f techstack/postgres/docker-compose.yml down -v
+	docker-compose -f techstack/superset/docker-compose.yml down -v
 
 
 down-mysql:
@@ -47,3 +73,11 @@ down-spark:
 
 down-ch:
 	docker-compose -f techstack/click-house/compose/docker-compose.yml down -v
+
+down-pg:
+	docker-compose -f techstack/postgres/docker-compose.yml down -v
+
+down-superset:
+	docker-compose -f techstack/superset/docker-compose.yml down -v
+
+
