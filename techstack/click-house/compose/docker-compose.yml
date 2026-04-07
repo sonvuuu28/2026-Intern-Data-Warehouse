@@ -86,7 +86,7 @@ services:
       - ./clickhouse-01/users.d/users.xml:/etc/clickhouse-server/users.d/users.xml
     ports:
       - "8123:8123"
-      - "9000:9000"
+      - "9001:9000"
     depends_on:
       - clickhouse-keeper-01
 

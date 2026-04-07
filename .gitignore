@@ -1,0 +1,95 @@
+# # =========================
+# # PYTHON & ENVIRONMENTS
+# # =========================
+# __pycache__/
+# *.py[cod]
+# *$py.class
+# *.so
+# .Python
+# env/
+# build/
+# develop-eggs/
+# dist/
+# downloads/
+# eggs/
+# .eggs/
+# lib/
+# lib64/
+# parts/
+# sdist/
+# var/
+# wheels/
+# *.egg-info/
+# .installed.cfg
+# *.egg
+# .venv/
+# venv/
+# ENV/
+# env.bak/
+# venv.bak/
+
+# # =========================
+# # JUPYTER NOTEBOOK
+# # =========================
+# .ipynb_checkpoints
+
+# # =========================
+# # IDEs & EDITORS
+# # =========================
+# .vscode/
+# .idea/
+# *.swp
+# *.swo
+# .spyderproject
+# .spyproject
+
+# # =========================
+# # DOCKER & DATA INFRASTRUCTURE
+# # =========================
+# # Bỏ qua các mount volume chứa data thật để không commit lên git nặng máy
+# techstack/minIO/minio-disk/
+# techstack/kafka/data/
+# techstack/kafka/zookeeper/
+# techstack/click-house/clickhouse-01/data/
+# techstack/click-house/clickhouse-01/logs/
+# techstack/spark/jars/
+# techstack/spark/spark-events/
+# techstack/spark/spark-logs/
+# techstack/mysql/data/
+
+# # =========================
+# # SPARK & BIG DATA FILES
+# # =========================
+# # Tránh đẩy file data bự hoặc log gỡ lỗi của Spark
+# spark-warehouse/
+# metastore_db/
+# derby.log
+# *.parquet
+# *.csv
+# *.txt
+# *.avro
+# *.orc
+# *.snappy
+# checkpoint/
+
+# # =========================
+# # OS GENERATED FILES
+# # =========================
+# .DS_Store
+# .DS_Store?
+# ._*
+# .Spotlight-V100
+# .Trashes
+# ehthumbs.db
+# Thumbs.db
+
+# # =========================
+# # SECRETS & CREDENTIALS
+# # =========================
+# # QUAN TRỌNG: Không bao giờ commit file chứa password!
+# .env
+# .env.*
+# !*.env.example
+# credentials.json
+# *.pem
+# *.key

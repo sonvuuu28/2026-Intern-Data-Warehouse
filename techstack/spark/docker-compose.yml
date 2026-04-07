@@ -11,10 +11,11 @@ services:
     volumes:
       - ./config/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf
       - spark-logs:/opt/spark/spark-events
-      - ../../pipelines/transformation:/opt/spark/transformation
+      - ../../src:/opt/spark/src
       - ./config/log4j2.properties:/opt/spark/conf/log4j2.properties
     environment:
       - SPARK_MODE=master
+      - PYTHONPATH=/opt/spark
     networks:
       - data-platform-network
 

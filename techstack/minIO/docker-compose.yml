@@ -11,7 +11,7 @@ services:
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     command: server /data --console-address ":9001"
     volumes:
-      - minio-disk:/data
+      - ./minio-disk:/data
     networks:
       - data-platform-network
 

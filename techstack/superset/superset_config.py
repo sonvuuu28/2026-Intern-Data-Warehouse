@@ -1,9 +1,9 @@
 import os
 
 SUPERSET_WEBSERVER_TIMEOUT = 120
-SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY", "DEFAULT_SECRET_KEY_CHANGE_ME")
+SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY", os.environ.get("SUPERSET_SECRET_KEY"))
 
-SQLALCHEMY_DATABASE_URI = os.environ.get("SQLALCHEMY_DATABASE_URI", "sqlite:////app/superset.db")
+SQLALCHEMY_DATABASE_URI = os.environ.get("SQLALCHEMY_DATABASE_URI", os.environ.get("SQLALCHEMY_DATABASE_URI"))
 
 # Cấu hình cache lưu trên Redis
 CACHE_CONFIG = {

@@ -16,7 +16,7 @@ up:
 	make up-kafka
 	make up-spark
 	make up-ch
-	make up-pg
+	make up-postgres
 	make up-superset
 
 up-mysql:
@@ -34,7 +34,7 @@ up-spark:
 up-ch:
 	docker-compose -f techstack/click-house/compose/docker-compose.yml up -d
 
-up-pg:
+up-postgres:
 	docker-compose -f techstack/postgres/docker-compose.yml up -d
 
 up-superset:
@@ -74,7 +74,7 @@ down-spark:
 down-ch:
 	docker-compose -f techstack/click-house/compose/docker-compose.yml down -v
 
-down-pg:
+down-postgres:
 	docker-compose -f techstack/postgres/docker-compose.yml down -v
 
 down-superset:
